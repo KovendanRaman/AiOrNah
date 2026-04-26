@@ -1,0 +1,23 @@
+# Python environment and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# VS Code settings
+.vscode/
+
+# DATA - DO NOT PUSH THESE (Too large for Git)
+data/
+*.npy
+*.csv
+
+# MODELS - Large binary files
+*.keras
+*.h5
+
+# Results and logs
+*.log
+.DS_Store

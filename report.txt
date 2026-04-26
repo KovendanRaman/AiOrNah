@@ -1,0 +1,97 @@
+ACML PROJECT REPORT: STYLEGAN3 DEEPFAKE DETECTION
+TEAM MEMBERS:
+[Insert Name 1] - [Student Number 1]
+[Insert Name 2] - [Student Number 2]
+[Insert Name 3] - [Student Number 3]
+[Insert Name 4] - [Student Number 4]
+
+DATE: May 24, 2026
+PHASE 1: SOURCING AND OBJECTIVES
+
+Dataset Source: Real vs Fake Faces (StyleGAN3) via Kaggle.
+
+Objectives: To develop a robust Convolutional Neural Network (CNN) capable of
+distinguishing between authentic human photographs and synthetically generated
+images created by the StyleGAN3 architecture.
+
+PHASE 2: PREPROCESSING AND DATA SPLITTING
+
+Resizing: All images were uniformly resized to 128x128 pixels to ensure
+consistent input dimensions for the model.
+
+Normalization: Pixel intensities were scaled from 0-255 down to a 0.0 - 1.0
+range (divided by 255.0) to improve gradient descent efficiency.
+
+Data Split: The 20,000 image dataset was randomized and partitioned as follows:
+
+Total dataset shape: (20000, 128, 128, 3)
+
+Training data (70%): (14001, 128, 128, 3)
+
+Validation data (15%): (2999, 128, 128, 3)
+
+Testing data (15%): (3000, 128, 128, 3)
+
+PHASE 3: BASELINE MODEL IMPLEMENTATION
+
+Architecture: A custom, 2-block CNN built from scratch using Keras.
+
+Layer Structure:
+
+Conv2D (32 filters, 3x3 kernel, ReLU) -> MaxPooling2D (2x2)
+
+Conv2D (64 filters, 3x3 kernel, ReLU) -> MaxPooling2D (2x2)
+
+Flatten -> Dense (64 neurons, ReLU) -> Dense Output (1 neuron, Sigmoid)
+
+Optimization: Adam optimizer with Binary Crossentropy loss.
+
+Training Specs: 10 epochs, batch size of 32.
+
+Issue Identified: The baseline exhibited severe high variance (overfitting).
+Training accuracy reached 98.7% while validation accuracy plateaued at ~71%,
+indicating the model was memorizing training noise rather than learning features.
+
+PHASE 4: EXPERIMENTAL FINE-TUNING AND REGULARIZATION
+
+Experiment 1 (Depth): Added a 3rd Conv block (128 filters) to extract deeper features.
+
+Experiment 2 (Dropout): Introduced a Dropout(0.5) layer to prevent neuron co-adaptation.
+
+Experiment 3 (Augmentation): Used ImageDataGenerator for random rotations (15 deg),
+flips, and zooms (10%) to increase training data variety.
+
+Experiment 4 (Stability): Added a 4th Conv block (256 filters) and BatchNormalization
+to all layers to stabilize internal covariate shift.
+
+Experiment 5 (Callbacks): Used ReduceLROnPlateau (halving learning rate on plateaus)
+and EarlyStopping to restore the best weights from the optimal epoch (Epoch 18).
+
+Outcome: These techniques successfully mitigated overfitting. Final training
+accuracy was 86.65%, while validation accuracy reached 83.56% (a gap of only ~3%).
+
+PHASE 5: FINAL TEST RESULTS AND ANALYSIS
+
+Final Test Metrics:
+
+Overall Test Accuracy: 0.83 (83%)
+
+ROC AUC Score: 0.9116
+
+Classification Report Breakdown:
+
+Class 0 (Real): Precision: 0.81 | Recall: 0.86 | F1-Score: 0.83
+
+Class 1 (Fake): Precision: 0.85 | Recall: 0.79 | F1-Score: 0.82
+
+Analysis of Results:
+
+Robustness: The high AUC (0.9116) indicates exceptional discriminative power
+across different thresholds.
+
+Class Performance: The model shows high recall (0.86) for real images and
+high precision (0.85) for fake images. This ensures deepfakes are identified
+with high confidence.
+
+Generalization: Test accuracy (0.83) closely tracks validation accuracy (0.8356),
+confirming the model successfully generalized to unseen StyleGAN3 artifacts.
